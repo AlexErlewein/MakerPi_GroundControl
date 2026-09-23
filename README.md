@@ -7,6 +7,7 @@ Comprehensive Raspberry Pi management system for a makerspace — MQTT monitorin
 - **MQTT Broker**: Mosquitto broker for device communication
 - **RFID/NFC Access Control**: Member authentication with HMAC card signatures (anti-clone protection)
 - **Automatic Work-Order Tracking**: NFC scans auto-create Laufzettel, track material usage, and handle payments
+- **Device Time Tracking**: NFC tap-in/tap-out sessions billed per minute/hour onto the Laufzettel, with 21:00 auto-logout and member self-service logout
 - **Material Catalog**: 3-level hierarchy (Location → Kategorie → Unterkategorie → Variante), CSV bulk import, flexible pricing models
 - **Payment Integration**: SumUp Solo Cloud API, Payment Switch (deep-link), Wero, cash
 - **easyVerein Sync**: Automatic daily member sync from easyVerein API
@@ -129,9 +130,13 @@ MakerPi_GroundControl/
 │   ├── config.json.example  # Template (fully documented)
 │   └── mosquitto.conf       # MQTT broker config
 ├── docs/                    # Markdown docs served by docs_app
+├── examples/                # Example CSVs for catalog bulk import
+├── graphics/                # Logos, CI assets, QR codes
 ├── scripts/
 │   ├── setup.sh             # Initial Pi setup (installs deps, Mosquitto, systemd, cron)
 │   ├── deploy.sh            # Deploy from dev machine
+│   ├── install-autodeploy.sh # Install auto-deploy systemd timer (run once on Pi)
+│   ├── auto-deploy.sh       # Pull + restart services (run by the timer)
 │   ├── check_db_integrity.py # Hourly DB health monitor
 │   ├── setup-https.sh       # Nginx + mkcert HTTPS
 │   └── ...                  # OAuth token gen, backups, dev helpers
@@ -166,6 +171,21 @@ uv run uvicorn backend.docs_app:app --reload --port 8001
 ./scripts/deploy.sh --update-deps
 ```
 
+### Auto-Deploy on the Pi
+
+Optionally install a systemd timer on the Pi that periodically pulls the repo and restarts the services:
+
+```bash
+# Once, as root, on the Pi itself
+sudo bash scripts/install-autodeploy.sh
+
+# Trigger a manual run without waiting for the timer
+sudo systemctl start groundcontrol-autodeploy.service
+
+# Watch logs
+sudo journalctl -u groundcontrol-autodeploy -f
+```
+
 ### Using uv (Fast Package Manager)
 
 The project uses [`uv`](https://github.com/astral-sh/uv) for package management.
@@ -185,7 +205,7 @@ The main API is organized by module:
 | `/` | Dashboard (admin) |
 | `/dashboard` | Alternative dashboard route |
 | `/database` | Device and message monitoring |
-| `/devices/{id}` | Device detail |
+| `/devices/{id}` | Device detail (sessions, time billing) |
 | `/laufzettel` | Work order management |
 | `/laufzettel/{id}` | Work order detail |
 | `/katalog` | Material catalog |
@@ -202,12 +222,13 @@ The main API is organized by module:
 | `/guest/` | Guest work order forms |
 | `/api/status` | System status |
 | `/api/devices`, `/api/messages`, `/api/scans`, `/api/topics` | Core MQTT data |
+| `/api/devices/{id}/pricing`, `/api/devices/{id}/sessions` | Device time-billing config + usage sessions |
 | `/api/auth/*` | Login, logout, session |
 | `/api/laufzettel`, `/api/guest/*` | Work order CRUD and payment flows |
 | `/api/katalog` | Material catalog API |
 | `/api/mitglieder`, `/api/register` | Member API, easyVerein sync |
 | `/api/tags` | RFID tag CRUD |
-| `/api/member/*` | Member self-service API (own Laufzettel, account) |
+| `/api/member/*` | Member self-service API (own Laufzettel, account, device sessions) |
 | `/api/kasse/*` | Kasse register API |
 | `/api/shopify/gift-cards`, `/api/shopify/physical-product/*` | Gift card + product API |
 | `/api/buchhaltung` | Accounting API |
@@ -298,7 +319,7 @@ The script tries REINDEX first (fixes index corruption), then dump/reload, and a
 |-------|-------------|
 | `{device_id}/heartbeat` | Device heartbeat with NFC status |
 | `{device_id}/status` | Online/offline status |
-| `{device_id}/tag` | NFC scan event |
+| `{device_id}/tag`, `{device_id}/scan` | NFC scan event |
 
 NFC scan payload example:
 ```json
@@ -348,6 +369,19 @@ Configure in `config.json`:
     "nfc_signature_mode": "permissive"
 }
 ```
+
+## Device Time Tracking
+
+Devices can be billed by usage time: members and guests tap their NFC card on the device to start a session and tap again to end it. The duration is priced from the linked catalog item and added to their Laufzettel.
+
+- **Setup**: On the device detail page (`/devices/{id}`), an admin links the device to a catalog `MaterialVariante` with `per_minute` or `per_hour` pricing
+- **Billing**: On tap-out, duration × unit price is written to the Laufzettel as a material line (unit `min`/`h`)
+- **Auto-logout**: Active sessions are ended automatically at 21:00 (Europe/Berlin) via APScheduler
+- **Self-service**: Members see and end their active sessions in the member portal; admins on the device page
+- **Permissions**: A per-device `requires_permission` flag restricts time-billed devices to members with a matching `DevicePermission`
+- **Guests**: Guest tags work too — the guest NFC tag is released on logout so it can be reused
+
+API: `GET/PUT/DELETE /api/devices/{id}/pricing` · `GET /api/devices/{id}/sessions` · `POST /api/devices/{id}/sessions/{id}/stop` · `GET /api/member/device-sessions` · `POST /api/member/device-sessions/{id}/stop`
 
 ## Requirements
 

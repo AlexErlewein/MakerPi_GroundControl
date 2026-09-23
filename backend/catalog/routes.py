@@ -545,6 +545,7 @@ _VALID_PRICING_MODELS = {
     "per_area_m2",
     "per_area_dm2",
     "per_minute",
+    "per_hour",
 }
 _VALID_TAX_RATES = {0, 7, 19, 0.0, 7.0, 19.0}
 
