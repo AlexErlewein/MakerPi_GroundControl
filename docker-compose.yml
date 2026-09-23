@@ -1,0 +1,52 @@
+# (a) MQTT_BROKER only applies when config/config.json does NOT set mqtt_broker
+#     — the file wins over env vars. If you mount a config.json, set
+#     "mqtt_broker": "mosquitto" in it so the app talks to the container broker.
+# (b) ./config is mounted so config.json + generated VAPID keys persist on host.
+# (c) SQLite files live in the gc-data volume via GC_DATA_DIR.
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./config/mosquitto.docker.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+  groundcontrol:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      TZ: Europe/Berlin
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+      GC_DATA_DIR: /app/data
+      PUSH_DB_PATH: /app/data/push.db
+    volumes:
+      - gc-data:/app/data
+      - ./config:/app/config
+    depends_on:
+      - mosquitto
+
+  docs:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "backend.docs_app:app", "--host", "0.0.0.0", "--port", "8001"]
+    # Image healthcheck probes :8000/api/status (main app); docs serves :8001 instead
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    ports:
+      - "8001:8001"
+    environment:
+      TZ: Europe/Berlin
+
+volumes:
+  gc-data:
+  mosquitto-data:

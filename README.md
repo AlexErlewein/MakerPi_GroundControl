@@ -103,6 +103,27 @@ See [Configuration Reference](#configuration-reference) for the full list, and `
 - **Main Dashboard**: `http://<pi-ip>:8000`
 - **Documentation Site**: `http://<pi-ip>:8001`
 
+## Run with Docker
+
+**Prerequisites:** Docker with the Compose plugin installed.
+
+```bash
+docker compose up --build -d
+```
+
+Then open http://localhost:8000 (main app) and http://localhost:8001 (docs). A Mosquitto broker is started automatically as part of the stack.
+
+**Note on `config/config.json`:** if the file exists in `./config`, it takes precedence over environment variables — set `"mqtt_broker": "mosquitto"` in it so the app connects to the containerized broker.
+
+**What persists where:**
+- `gc-data` volume → SQLite databases (`/app/data`)
+- `./config` bind mount → settings + generated VAPID keys (on the host)
+- `mosquitto-data` volume → MQTT broker persistence
+
+**Tear down:** `docker compose down` stops the stack; add `-v` to also wipe the volumes.
+
+The image builds for `arm64` too (Raspberry Pi), thanks to the multi-arch `uv` base layer.
+
 ## Project Structure
 
 ```

@@ -231,7 +231,7 @@ async def device_detail_page(device_id: str, request: Request):
 @router.get("/api/database/stats")
 async def get_database_stats(db: Session = Depends(get_db)):
     """Get database file info and aggregate stats for the database page"""
-    db_path = Path("core.db")
+    db_path = _app_config.DATA_DIR / "core.db"
     try:
         size_bytes = db_path.stat().st_size
         if size_bytes < 1024:
@@ -382,7 +382,6 @@ async def get_dashboard_stats(db: Session = Depends(get_db)):
 async def get_db_health():
     """Run quick_check on all SQLite databases and return per-DB health status."""
     import sqlite3
-    from pathlib import Path
 
     dbs = [
         ("auth", "auth.db"),
@@ -403,7 +402,7 @@ async def get_db_health():
 
     results = []
     for name, filename in dbs:
-        path = Path(filename)
+        path = _app_config.DATA_DIR / filename
         if not path.exists():
             results.append(
                 {"name": name, "status": "missing", "message": "not found", "size": "-"}

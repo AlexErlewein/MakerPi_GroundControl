@@ -14,8 +14,8 @@ if _cfg_path.exists():
         pass
 
 # MQTT configuration
-MQTT_BROKER: str = _cfg.get("mqtt_broker", "localhost")
-MQTT_PORT: int = _cfg.get("mqtt_port", 1883)
+MQTT_BROKER: str = _cfg.get("mqtt_broker", os.environ.get("MQTT_BROKER", "localhost"))
+MQTT_PORT: int = _cfg.get("mqtt_port", int(os.environ.get("MQTT_PORT", "1883")))
 
 # Payment configuration
 SUMUP_API_KEY: str = _cfg.get("sumup_api_key", os.environ.get("SUMUP_API_KEY", ""))
@@ -227,12 +227,15 @@ OAUTH_GOOGLE_REDIRECT_URI: str = _cfg.get(
 
 PROJECT_ROOT = Path(__file__).parent.parent
 
-AUTH_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/auth.db"
-MEMBERS_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/members.db"
-LAUFZETTEL_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/laufzettel.db"
-CATALOG_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/catalog.db"
-CORE_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/core.db"
-BUCHHALTUNG_DB_URL: str = f"sqlite:///{PROJECT_ROOT}/buchhaltung.db"
+# Optional directory for SQLite databases (e.g. a Docker volume). Defaults to project root.
+DATA_DIR = Path(os.environ.get("GC_DATA_DIR", str(PROJECT_ROOT)))
+
+AUTH_DB_URL: str = f"sqlite:///{DATA_DIR}/auth.db"
+MEMBERS_DB_URL: str = f"sqlite:///{DATA_DIR}/members.db"
+LAUFZETTEL_DB_URL: str = f"sqlite:///{DATA_DIR}/laufzettel.db"
+CATALOG_DB_URL: str = f"sqlite:///{DATA_DIR}/catalog.db"
+CORE_DB_URL: str = f"sqlite:///{DATA_DIR}/core.db"
+BUCHHALTUNG_DB_URL: str = f"sqlite:///{DATA_DIR}/buchhaltung.db"
 
 
 def update_config(updates: dict) -> None:
