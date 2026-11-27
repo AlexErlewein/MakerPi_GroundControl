@@ -20,6 +20,7 @@ Comprehensive Raspberry Pi management system for a makerspace — MQTT monitorin
 - **Web Push Notifications**: Real-time alerts
 - **PWA Support**: Service worker with offline fallback
 - **Documentation Site**: Separate FastAPI-served docs from Markdown files
+- **GitHub Wiki**: `docs/` is mirrored into the repository wiki automatically
 
 ## Architecture
 
@@ -403,6 +404,25 @@ Devices can be billed by usage time: members and guests tap their NFC card on th
 - **Guests**: Guest tags work too — the guest NFC tag is released on logout so it can be reused
 
 API: `GET/PUT/DELETE /api/devices/{id}/pricing` · `GET /api/devices/{id}/sessions` · `POST /api/devices/{id}/sessions/{id}/stop` · `GET /api/member/device-sessions` · `POST /api/member/device-sessions/{id}/stop`
+
+## Documentation & GitHub Wiki
+
+The Markdown files in [`docs/`](docs/) are the single source of truth — both for the local docs site (port 8001) and for the [repository wiki](https://github.com/AlexErlewein/MakerPi_GroundControl/wiki). `.de.md` files become the main wiki pages, `.en.md` files get an `-en` suffix. Internal links and the referenced QR image are rewritten automatically, and `Home` / `_Sidebar` are generated.
+
+One-time setup:
+
+1. In GitHub, open the **Wiki** tab and create the first page (e.g. `Home`). This initialises the wiki's git repository.
+2. Add a repository secret named `WIKI_PAT` containing a token with write access to this repository's wiki (a fine-grained PAT with `Contents: write` works). The workflow falls back to `GITHUB_TOKEN`, but GitHub sometimes rejects wiki pushes with it.
+3. Push a change under `docs/` to `main`, or run the [Sync docs to Wiki](https://github.com/AlexErlewein/MakerPi_GroundControl/actions/workflows/sync-wiki.yml) workflow manually.
+
+To preview locally without pushing:
+
+```bash
+python scripts/sync_docs_to_wiki.py --output /tmp/wiki-preview
+python scripts/sync_docs_to_wiki.py --dry-run
+```
+
+Edits made directly in the wiki are overwritten on the next sync.
 
 ## Requirements
 

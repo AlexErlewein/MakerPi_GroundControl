@@ -1,0 +1,38 @@
+name: Sync docs to Wiki
+
+# The wiki is a git repository separate from the main repo. This job mirrors
+# docs/ into it, so docs/ stays the single source of truth.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'graphics/**'
+      - 'scripts/sync_docs_to_wiki.py'
+      - '.github/workflows/sync-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Mirror docs/ into the wiki
+        env:
+          # A fine-grained PAT with Contents: write is recommended. The
+          # GITHUB_TOKEN fallback may be rejected for wiki repositories.
+          WIKI_TOKEN: ${{ secrets.WIKI_PAT || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/sync_docs_to_wiki.py --token "$WIKI_TOKEN"

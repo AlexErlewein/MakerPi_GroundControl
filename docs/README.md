@@ -4,6 +4,8 @@ This folder contains the long-form documentation for MakerPi GroundControl.
 
 Each document exists in two languages: `.en.md` (English) and `.de.md` (German). The list below points to the English versions; append `.de` before `.md` for the German counterpart of any file.
 
+> **GitHub Wiki:** This folder is mirrored into the repository wiki by a GitHub Action. Edit files here, not in the wiki — wiki changes are overwritten on the next sync. German files become the main wiki pages, English files get an `-en` suffix.
+
 ## Recommended reading order
 
 - `00-overview.en.md`
