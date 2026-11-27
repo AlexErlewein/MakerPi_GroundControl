@@ -412,7 +412,7 @@ The Markdown files in [`docs/`](docs/) are the single source of truth — both f
 One-time setup:
 
 1. In GitHub, open the **Wiki** tab and create the first page (e.g. `Home`). This initialises the wiki's git repository.
-2. Add a repository secret named `WIKI_PAT` containing a token with write access to this repository's wiki (a fine-grained PAT with `Contents: write` works). The workflow falls back to `GITHUB_TOKEN`, but GitHub sometimes rejects wiki pushes with it.
+2. Add a repository secret named `WIKI_PAT` containing a **classic personal access token with the `repo` scope**. Fine-grained tokens and `public_repo`-only tokens are often rejected when pushing to the separate wiki repository. The workflow falls back to `GITHUB_TOKEN`, but GitHub rejects wiki pushes with it too.
 3. Push a change under `docs/` to `main`, or run the [Sync docs to Wiki](https://github.com/AlexErlewein/MakerPi_GroundControl/actions/workflows/sync-wiki.yml) workflow manually.
 
 To preview locally without pushing:

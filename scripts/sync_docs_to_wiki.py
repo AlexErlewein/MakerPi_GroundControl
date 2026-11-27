@@ -291,7 +291,14 @@ def run_git(
     )
     if check and result.returncode != 0:
         detail = f"{result.stdout}\n{result.stderr}".strip().replace(token, "***")
-        raise SystemExit(f"git {' '.join(args)} failed:\n{detail}")
+        hint = ""
+        if "403" in detail or ("Permission" in detail and "denied" in detail):
+            hint = (
+                "\nHint: the token can read but not write the wiki. Store a classic PAT "
+                "with the `repo` scope in the WIKI_PAT secret (fine-grained tokens often "
+                "cannot write the separate wiki repository)."
+            )
+        raise SystemExit(f"git {' '.join(args)} failed:\n{detail}{hint}")
     return result.stdout.strip()
 
 
