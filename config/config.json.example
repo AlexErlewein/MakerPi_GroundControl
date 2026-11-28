@@ -61,7 +61,7 @@
     "oauth_enabled": false,
     "oauth_google_client_id": "",
     "oauth_google_client_secret": "",
-    "oauth_google_redirect_uri": "https://your-pi-ip:8443/auth/google/callback",
+    "oauth_google_redirect_uri": "https://your-pi-ip/auth/google/callback",
 
     "_comment_email": "SMTP email sending. STARTTLS on port 587 (most providers). Use smtp_tls: true + port 465 for SSL.",
     "smtp_host": "",
@@ -74,6 +74,10 @@
     "smtp_tls": false,
 
     "_comment_https": "HTTPS via Nginx + mkcert: run 'sudo bash scripts/setup-https.sh' once on the Pi. Then distribute ~/mkcert-rootCA.crt to client devices.",
+
+    "_comment_letsencrypt": "Let's Encrypt: set a public domain pointing at this device, forward ports 80/443, then run 'sudo bash scripts/setup-letsencrypt.sh'. nginx terminates TLS; no client CA needed.",
+    "letsencrypt_domain": "",
+    "letsencrypt_email": "",
 
     "_comment_shopify": "Shopify gift card tracking via Admin API. Use Dev Dashboard client credentials (auto-refreshes token). Legacy: set shopify_access_token directly.",
     "shopify_store": "",

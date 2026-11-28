@@ -47,6 +47,9 @@ sudo systemctl start groundcontrol-autodeploy.service
 
 # Watch auto-deploy logs on Pi
 sudo journalctl -u groundcontrol-autodeploy -f
+
+# HTTPS with Let's Encrypt (run once, as root, after setting letsencrypt_domain/email in config)
+sudo bash scripts/setup-letsencrypt.sh
 ```
 
 ## Configuration
@@ -64,6 +67,7 @@ Copy `config.json.example` to `config/config.json` (gitignored). The app reads t
 | `oauth_enabled` | Enable Google OAuth login (default: `false`) |
 | `oauth_google_client_id` / `oauth_google_client_secret` | Google OAuth 2.0 credentials |
 | `oauth_google_redirect_uri` | OAuth callback URL (must match Google Cloud Console) |
+| `letsencrypt_domain` / `letsencrypt_email` | Public DNS name + contact email for `scripts/setup-letsencrypt.sh` (nginx TLS termination) |
 
 ## Architecture
 

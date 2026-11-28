@@ -160,7 +160,8 @@ MakerPi_GroundControl/
 │   ├── install-autodeploy.sh # Install auto-deploy systemd timer (run once on Pi)
 │   ├── auto-deploy.sh       # Pull + restart services (run by the timer)
 │   ├── check_db_integrity.py # Hourly DB health monitor
-│   ├── setup-https.sh       # Nginx + mkcert HTTPS
+│   ├── setup-https.sh       # Nginx + mkcert HTTPS (local IPs, needs client CA)
+│   ├── setup-letsencrypt.sh # Nginx + Let's Encrypt HTTPS (public domain, no client CA)
 │   └── ...                  # OAuth token gen, backups, dev helpers
 ├── static/                  # CSS, JS, PWA icons, manifest.json, service worker
 ├── templates/               # HTML templates
@@ -195,7 +196,9 @@ uv run uvicorn backend.docs_app:app --reload --port 8001
 
 ### Auto-Deploy on the Pi
 
-Optionally install a systemd timer on the Pi that periodically pulls the repo and restarts the services:
+No GitHub Actions workflow is needed for deployment: GitHub hosts the code, and a systemd timer on the Pi
+pulls `main` every 5 minutes (so a merge is live within ~5 minutes). It only restarts the systemd units
+that are actually installed. Install it once on the Pi:
 
 ```bash
 # Once, as root, on the Pi itself
@@ -207,6 +210,23 @@ sudo systemctl start groundcontrol-autodeploy.service
 # Watch logs
 sudo journalctl -u groundcontrol-autodeploy -f
 ```
+
+### HTTPS / TLS termination
+
+For a publicly trusted certificate with no client CA installation, set `letsencrypt_domain` and
+`letsencrypt_email` in `config/config.json`, point that DNS name at this device, forward ports 80/443
+to it, then run:
+
+```bash
+sudo bash scripts/setup-letsencrypt.sh
+```
+
+nginx terminates TLS on port 443 and proxies to uvicorn on 8000/8001; port 80 serves ACME challenges
+and redirects everything else to HTTPS. A systemd timer renews the certificate. Access the app at
+`https://<letsencrypt_domain>/` (docs under `/docs/`).
+
+For internal-only access without a public domain, `scripts/setup-https.sh` uses mkcert instead — but
+every client must install `~/mkcert-rootCA.crt`.
 
 ### Using uv (Fast Package Manager)
 

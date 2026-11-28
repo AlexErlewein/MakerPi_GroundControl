@@ -13,8 +13,9 @@
 #   - Android: Settings → Security → Install CA certificate
 #
 # Dual Certificate Setup:
-#   - Local IPs (192.168.x.x): https://192.168.178.47:8443 (requires mkcert CA)
-#   - Tailscale domain: https://makerpi.h3cke.ts.net (automatic for tailnet members)
+#   - Local IPs (192.168.x.x): https://<pi-ip>/ (requires mkcert CA on clients)
+#   - Tailscale domain: https://<node>.<tailnet>.ts.net/ (automatic for tailnet members)
+# HTTP on port 80 redirects to HTTPS on port 443.
 # ============================================================================
 
 set -euo pipefail
@@ -61,12 +62,12 @@ echo "============================================================"
 echo ""
 
 # ── 1. Install nginx ──────────────────────────────────────────────────────────
-echo -e "${YELLOW}[1/6] Installing nginx...${NC}"
+echo -e "${YELLOW}[1/7] Installing nginx...${NC}"
 apt-get update -qq
 apt-get install -y nginx
 
 # ── 2. Install mkcert ────────────────────────────────────────────────────────
-echo -e "${YELLOW}[2/6] Installing mkcert...${NC}"
+echo -e "${YELLOW}[2/7] Installing mkcert...${NC}"
 
 # Try apt first (Debian 12+ / Ubuntu 23+), fall back to binary download
 if apt-get install -y mkcert 2>/dev/null; then
@@ -88,7 +89,7 @@ else
 fi
 
 # ── 3. Create local CA and certificate ───────────────────────────────────────
-echo -e "${YELLOW}[3/6] Creating local CA and certificate...${NC}"
+echo -e "${YELLOW}[3/7] Creating local CA and certificate...${NC}"
 
 # Run mkcert as the service user so the CA ends up in their home directory
 # CAROOT is set so we know exactly where the CA lives
@@ -128,31 +129,29 @@ TAILSCALE_NODE=""
 HAS_TAILSCALE_CERTS=false
 
 if command -v tailscale &>/dev/null; then
-    # Get Tailscale node name (|| true: tailscale may not be running/authenticated)
-    TAILSCALE_NODE=$(tailscale status --self 2>/dev/null | head -1 | awk '{print $2}' || true)
+    # Use the full MagicDNS name for the certificate (e.g. node.tailnet.ts.net)
+    TAILSCALE_NODE=$(tailscale status --self --json 2>/dev/null \
+        | python3 -c 'import json,sys; print(json.load(sys.stdin).get("Self",{}).get("DNSName","").rstrip("."))' \
+        || true)
+    if [ -z "$TAILSCALE_NODE" ]; then
+        TAILSCALE_NODE=$(tailscale status --self 2>/dev/null | head -1 | awk '{print $3}' || true)
+    fi
     if [ -n "$TAILSCALE_NODE" ]; then
         echo "  Tailscale node detected: $TAILSCALE_NODE"
 
         # Create directory for Tailscale certificates
         mkdir -p "$TAILSCALE_CERT_DIR"
 
-        # Generate Tailscale HTTPS certificate
-        if tailscale cert "$TAILSCALE_NODE" 2>/dev/null; then
-            # Tailscale puts certificates in /var/lib/tailscale/certs by default
-            TAILSCALE_CERT_FILE="/var/lib/tailscale/certs/$TAILSCALE_NODE.crt"
-            TAILSCALE_KEY_FILE="/var/lib/tailscale/certs/$TAILSCALE_NODE.key"
-
-            if [ -f "$TAILSCALE_CERT_FILE" ] && [ -f "$TAILSCALE_KEY_FILE" ]; then
-                cp "$TAILSCALE_CERT_FILE" "$TAILSCALE_CERT_DIR/cert.pem"
-                cp "$TAILSCALE_KEY_FILE" "$TAILSCALE_CERT_DIR/key.pem"
-                chmod 640 "$TAILSCALE_CERT_DIR/key.pem"
-                chmod 644 "$TAILSCALE_CERT_DIR/cert.pem"
-                chown root:www-data "$TAILSCALE_CERT_DIR/key.pem" "$TAILSCALE_CERT_DIR/cert.pem"
-                HAS_TAILSCALE_CERTS=true
-                echo -e "${GREEN}  Tailscale HTTPS certificate installed for: $TAILSCALE_NODE${NC}"
-            else
-                echo -e "${YELLOW}  Tailscale certificate files not found, skipping Tailscale HTTPS${NC}"
-            fi
+        # Generate Tailscale HTTPS certificate directly into the nginx directory
+        if tailscale cert \
+            --cert-file "$TAILSCALE_CERT_DIR/cert.pem" \
+            --key-file  "$TAILSCALE_CERT_DIR/key.pem" \
+            "$TAILSCALE_NODE" 2>/dev/null; then
+            chmod 640 "$TAILSCALE_CERT_DIR/key.pem"
+            chmod 644 "$TAILSCALE_CERT_DIR/cert.pem"
+            chown root:www-data "$TAILSCALE_CERT_DIR/key.pem" "$TAILSCALE_CERT_DIR/cert.pem"
+            HAS_TAILSCALE_CERTS=true
+            echo -e "${GREEN}  Tailscale HTTPS certificate installed for: $TAILSCALE_NODE${NC}"
         else
             echo -e "${YELLOW}  Tailscale cert generation failed (HTTPS might not be enabled in admin console)${NC}"
             echo -e "${YELLOW}  Local HTTPS will still work via mkcert${NC}"
@@ -179,8 +178,8 @@ if [ "$HAS_TAILSCALE_CERTS" = true ] && [ -n "$TAILSCALE_NODE" ]; then
 
 # Tailscale HTTPS access (Tailscale certificates)
 server {
-    listen 8443 ssl;
-    listen [::]:8443 ssl;
+    listen 443 ssl;
+    listen [::]:443 ssl;
     server_name $TAILSCALE_NODE;
 
     ssl_certificate     /etc/ssl/tailscale/cert.pem;
@@ -258,13 +257,13 @@ echo -e "${GREEN} HTTPS setup complete!${NC}"
 echo "============================================================"
 echo ""
 echo " Access your dashboard at:"
-echo "   https://$PI_HOST:8443         (LAN - requires mkcert CA installation)"
-echo "   https://$TAILSCALE_IP:8443    (Tailscale IP - requires mkcert CA installation)"
+echo "   https://$PI_HOST/         (LAN - requires mkcert CA installation)"
+echo "   https://$TAILSCALE_IP/    (Tailscale IP - requires mkcert CA installation)"
 if [ "$HAS_TAILSCALE_CERTS" = true ] && [ -n "$TAILSCALE_NODE" ]; then
-    echo "   https://$TAILSCALE_NODE       (Tailscale HTTPS - automatic for tailnet members)"
+    echo "   https://$TAILSCALE_NODE/  (Tailscale HTTPS - automatic for tailnet members)"
 fi
 echo ""
-echo " Port 443 is used by the Plane Docker proxy."
+echo " HTTP on port 80 redirects to HTTPS on port 443."
 echo ""
 echo " Certificate setup:"
 echo "   - Local IPs: mkcert self-signed certificates"

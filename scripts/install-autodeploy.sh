@@ -28,6 +28,14 @@ echo "  User:        $SERVICE_USER"
 echo "  Project dir: $PROJECT_DIR"
 echo ""
 
+# The timer is useless without the web services; setup.sh creates them.
+for unit in groundcontrol.service groundcontrol-docs.service; do
+    if ! systemctl list-unit-files "$unit" --no-pager 2>/dev/null | grep -Fq "$unit"; then
+        echo "Missing $unit — run 'sudo bash scripts/setup.sh' first."
+        exit 1
+    fi
+done
+
 # ── 1. Make the deploy script executable ──────────────────────────────────────
 chmod +x "$PROJECT_DIR/scripts/auto-deploy.sh"
 

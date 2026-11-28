@@ -30,7 +30,7 @@ OAuth allows users to log in using their Google account instead of a username/pa
    - **Developer Contact**: Your email
 6. Add authorized redirect URIs:
    ```
-   https://<your-pi-ip>:8443/auth/google/callback
+   https://<your-pi-ip>/auth/google/callback
    https://<your-tailscale-domain>/auth/google/callback
    ```
 7. Click **Create**
@@ -53,7 +53,7 @@ Edit `config/config.json` on your Pi:
     "oauth_enabled": true,
     "oauth_google_client_id": "your-client-id.apps.googleusercontent.com",
     "oauth_google_client_secret": "your-client-secret",
-    "oauth_google_redirect_uri": "https://192.168.178.47:8443/auth/google/callback"
+    "oauth_google_redirect_uri": "https://192.168.178.47/auth/google/callback"
 }
 ```
 
@@ -62,7 +62,7 @@ Edit `config/config.json` on your Pi:
 ### 2.2 Update Redirect URI in Google Cloud Console
 
 Make sure the redirect URI in Google Cloud Console matches exactly:
-- `https://<your-pi-ip>:8443/auth/google/callback`
+- `https://<your-pi-ip>/auth/google/callback`
 
 For Tailscale access, also add:
 - `https://<your-tailscale-domain>/auth/google/callback`
@@ -85,7 +85,7 @@ sudo systemctl restart groundcontrol-docs
 
 ### 3.3 Test OAuth
 
-1. Open your browser to `https://<your-pi-ip>:8443`
+1. Open your browser to `https://<your-pi-ip>`
 2. You should see a "🔑 Mit Google anmelden" button
 3. Click the button
 4. You'll be redirected to Google's login page
@@ -140,7 +140,7 @@ sqlite3 auth.db "UPDATE users SET role='admin' WHERE username='your-email@gmail.
 
 **Solution:**
 1. Check the redirect URI in Google Cloud Console matches exactly
-2. Include the port number (e.g., `:8443`)
+2. Include the port number (e.g., ``)
 3. Use HTTPS, not HTTP
 4. Check for trailing slashes
 
@@ -270,7 +270,7 @@ To test OAuth locally:
 ### Check OAuth Status
 
 ```bash
-curl https://<your-pi-ip>:8443/auth/oauth/status
+curl https://<your-pi-ip>/auth/oauth/status
 ```
 
 Expected response:
@@ -278,7 +278,7 @@ Expected response:
 {
     "enabled": true,
     "google_configured": true,
-    "redirect_uri": "https://192.168.178.47:8443/auth/google/callback"
+    "redirect_uri": "https://192.168.178.47/auth/google/callback"
 }
 ```
 

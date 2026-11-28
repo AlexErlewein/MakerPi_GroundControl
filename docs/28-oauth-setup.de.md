@@ -30,7 +30,7 @@ OAuth ermöglicht es Benutzern, sich mit ihrem Google-Konto anzumelden, anstatt 
    - **Developer Contact:** Deine E-Mail
 6. Füge autorisierte Redirect-URIs hinzu:
    ```
-   https://<deine-pi-ip>:8443/auth/google/callback
+   https://<deine-pi-ip>/auth/google/callback
    https://<deine-tailscale-domain>/auth/google/callback
    ```
 7. Klicke auf **Create**
@@ -53,7 +53,7 @@ Bearbeite `config/config.json` auf deinem Pi:
     "oauth_enabled": true,
     "oauth_google_client_id": "deine-client-id.apps.googleusercontent.com",
     "oauth_google_client_secret": "dein-client-secret",
-    "oauth_google_redirect_uri": "https://192.168.178.47:8443/auth/google/callback"
+    "oauth_google_redirect_uri": "https://192.168.178.47/auth/google/callback"
 }
 ```
 
@@ -62,7 +62,7 @@ Bearbeite `config/config.json` auf deinem Pi:
 ### 2.2 Redirect URI in Google Cloud Console aktualisieren
 
 Stelle sicher, dass die Redirect-URI in der Google Cloud Console exakt übereinstimmt:
-- `https://<deine-pi-ip>:8443/auth/google/callback`
+- `https://<deine-pi-ip>/auth/google/callback`
 
 Für Tailscale-Zugriff füge auch hinzu:
 - `https://<deine-tailscale-domain>/auth/google/callback`
@@ -85,7 +85,7 @@ sudo systemctl restart groundcontrol-docs
 
 ### 3.3 OAuth testen
 
-1. Öffne deinen Browser unter `https://<deine-pi-ip>:8443`
+1. Öffne deinen Browser unter `https://<deine-pi-ip>`
 2. Du solltest einen "🔑 Mit Google anmelden"-Button sehen
 3. Klicke auf den Button
 4. Du wirst zur Google-Anmeldeseite weitergeleitet
@@ -140,7 +140,7 @@ sqlite3 auth.db "UPDATE users SET role='admin' WHERE username='deine-email@gmail
 
 **Lösung:**
 1. Überprüfe, ob die Redirect-URI in der Google Cloud Console exakt übereinstimmt
-2. Inkludiere die Portnummer (z.B. `:8443`)
+2. Inkludiere die Portnummer (z.B. ``)
 3. Verwende HTTPS, nicht HTTP
 4. Überprüfe auf nachgestellte Schrägstriche
 
@@ -270,7 +270,7 @@ Um OAuth lokal zu testen:
 ### OAuth-Status prüfen
 
 ```bash
-curl https://<deine-pi-ip>:8443/auth/oauth/status
+curl https://<deine-pi-ip>/auth/oauth/status
 ```
 
 Erwartete Antwort:
@@ -278,7 +278,7 @@ Erwartete Antwort:
 {
     "enabled": true,
     "google_configured": true,
-    "redirect_uri": "https://192.168.178.47:8443/auth/google/callback"
+    "redirect_uri": "https://192.168.178.47/auth/google/callback"
 }
 ```
 

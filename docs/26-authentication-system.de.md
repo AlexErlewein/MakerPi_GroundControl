@@ -544,7 +544,7 @@ request.session["last_activity"] = datetime.now(timezone.utc).isoformat()
     "oauth_enabled": true,
     "oauth_google_client_id": "deine-client-id.apps.googleusercontent.com",
     "oauth_google_client_secret": "dein-client-secret",
-    "oauth_google_redirect_uri": "https://deine-pi-ip:8443/auth/google/callback"
+    "oauth_google_redirect_uri": "https://deine-pi-ip/auth/google/callback"
 }
 ```
 
@@ -1446,7 +1446,7 @@ OAuth in `config/config.json` aktivieren:
     "oauth_enabled": true,
     "oauth_google_client_id": "deine-client-id.apps.googleusercontent.com",
     "oauth_google_client_secret": "dein-client-secret",
-    "oauth_google_redirect_uri": "https://deine-pi-ip:8443/auth/google/callback"
+    "oauth_google_redirect_uri": "https://deine-pi-ip/auth/google/callback"
 }
 ```
 

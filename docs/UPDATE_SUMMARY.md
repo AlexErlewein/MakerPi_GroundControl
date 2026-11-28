@@ -83,7 +83,7 @@
 
 ## Dashboard Access
 
-- **URL**: https://100.78.55.14:8443/dashboard
+- **URL**: https://100.78.55.14/dashboard
 - **Google Drive**: Click "GDrive:" status indicator to open folder
 - **Direct Link**: https://drive.google.com/drive/folders/1LaRyyq0atedFJ2VrBVq_VTrCLuhsKNeE
 

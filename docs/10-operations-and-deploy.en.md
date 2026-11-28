@@ -28,7 +28,7 @@ The repository already includes:
 
 - `scripts/setup.sh`
 
-That script installs **both** systemd services: `groundcontrol.service` (main app on port `8000`) and `groundcontrol-docs.service` (docs app on port `8001` with `--root-path /docs`). For HTTPS, `scripts/setup-https.sh` reverse-proxies both under nginx on port `8443` (the docs under `/docs/`).
+That script installs **both** systemd services: `groundcontrol.service` (main app on port `8000`) and `groundcontrol-docs.service` (docs app on port `8001` with `--root-path /docs`). For HTTPS, `scripts/setup-https.sh` reverse-proxies both under nginx on port `443` (the docs under `/docs/`).
 
 ## Deploy script
 

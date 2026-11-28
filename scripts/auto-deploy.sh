@@ -45,7 +45,24 @@ if git diff --name-only "$LOCAL" HEAD | grep -q "^pyproject.toml$"; then
     fi
 fi
 
-log "Restarting services..."
-sudo systemctl restart groundcontrol groundcontrol-docs zigbee2mqtt sqlite-web
+# Restart only units that are actually installed. Restart them one at a time
+# so each command matches the NOPASSWD rules in install-autodeploy.sh.
+SERVICES=(groundcontrol groundcontrol-docs zigbee2mqtt sqlite-web)
+TO_RESTART=()
+for service in "${SERVICES[@]}"; do
+    if systemctl list-unit-files "${service}.service" --no-pager 2>/dev/null \
+        | grep -Fq "${service}.service"; then
+        TO_RESTART+=("$service")
+    fi
+done
+
+if [ ${#TO_RESTART[@]} -eq 0 ]; then
+    log "WARNING: no GroundControl systemd services found — nothing restarted"
+else
+    log "Restarting services: ${TO_RESTART[*]}"
+    for service in "${TO_RESTART[@]}"; do
+        sudo systemctl restart "$service"
+    done
+fi
 
 log "Deploy complete. Now running: $(git rev-parse --short HEAD)"
