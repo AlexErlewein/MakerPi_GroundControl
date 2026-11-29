@@ -31,6 +31,7 @@ from backend.members.routes import router as members_router
 from backend.middleware import PWASessionMiddleware
 from backend.plane.routes import router as plane_router
 from backend.push.routes import router as push_router
+from backend.service.routes import router as service_router
 from backend.shopify.routes import router as shopify_router
 
 logging.basicConfig(level=logging.INFO)
@@ -204,6 +205,7 @@ app.include_router(buchhaltung_router)
 app.include_router(push_router)
 app.include_router(shopify_router)
 app.include_router(plane_router)
+app.include_router(service_router)
 
 # Mount docs app at /docs (runs on same port, separate uvicorn instance on 8001 for nginx compatibility)
 app.mount("/docs", docs_app)

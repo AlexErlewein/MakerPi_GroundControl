@@ -140,6 +140,26 @@ http://localhost:8000
 | `PUT` | `/api/katalog/varianten/{id}` | Variante aktualisieren |
 | `DELETE` | `/api/katalog/varianten/{id}` | Variante löschen |
 
+### Service-API (Maschine-zu-Maschine)
+
+Für andere Apps im Netz, z. B. die KeramikWebApp (`backend/service/routes.py`). Authentifizierung per
+`Authorization: Bearer <token>`; Tokens kommen aus `service_api_tokens` in `config.json`
+(Env `SERVICE_API_TOKENS`, kommagetrennt). Ohne konfigurierten Token antworten die Endpunkte mit `503`.
+
+| Methode | Pfad | Beschreibung |
+|---|---|---|
+| `POST` | `/api/service/booking` | Gewogenes Katalog-Material auf den offenen Laufzettel des Karteninhabers buchen |
+
+Body: `{"uid": "04AABBCC", "variante_id": 12, "menge": 512.3, "external_ref": "keramik-clay-37", "source": "keramik"}`
+
+- `menge` in Gramm; die Katalog-Variante muss `per_gram` (oder `per_kilogram`) sein. Der Preis wird serverseitig berechnet.
+- Die UID wird wie bei einem MQTT-Scan aufgelöst (Mitglied.nfc_uid → RFIDTag → offener Gast-Laufzettel). Mitglieder
+  bekommen den offenen Laufzettel von heute (alte werden übertragen, sonst wird ein neuer angelegt); unbekannte Karte → `404`.
+- Idempotent über `external_ref` (unique): eine Wiederholung liefert die ursprüngliche Buchung mit `"duplicate": true`.
+- `source` wird zu den `nodes` des Laufzettels hinzugefügt.
+
+Antwort: `{"laufzettel_id", "owner_name", "created_laufzettel", "duplicate", "material": {...}}`
+
 ## Fehler-Antworten
 
 Alle Fehler folgen diesem Schema:

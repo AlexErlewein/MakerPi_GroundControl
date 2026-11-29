@@ -97,6 +97,8 @@ class LaufzettelMaterial(Base):
         Float, nullable=True
     )  # snapshotted from MaterialKategorie; None treated as 19.0
     is_spende = Column(Boolean, default=False)
+    # Idempotency key for bookings made by other apps via /api/service/booking
+    external_ref = Column(String, nullable=True, unique=True, index=True)
 
     def to_dict(self):
         return {

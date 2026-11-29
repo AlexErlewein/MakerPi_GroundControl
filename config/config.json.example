@@ -51,6 +51,8 @@
     "google_drive_token_file": "config/gdrive_token.json",
     "google_drive_root_folder_id": "",
 
+    "_comment_service": "Bearer tokens for other apps (e.g. KeramikWebApp) using /api/service/*. Generate with: python -c 'import secrets; print(secrets.token_urlsafe(32))'",
+    "service_api_tokens": [],
     "_comment_plane": "Plane issue tracker: create an API token in your Plane profile settings.",
     "plane_url": "http://your-pi-ip",
     "plane_api_token": "",

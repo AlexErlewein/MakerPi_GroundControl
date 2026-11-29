@@ -135,6 +135,26 @@ API endpoints are split across module route files (`backend/laufzettel/routes.py
 | `GET` | `/guest/laufzettel` | `guest-laufzettel-form.html` |
 | `GET` | `/admin/users` | `admin-users.html` |
 
+### Service API (machine-to-machine)
+
+For other apps on the network, e.g. KeramikWebApp (`backend/service/routes.py`). Authenticated with
+`Authorization: Bearer <token>`; tokens come from `service_api_tokens` in `config.json`
+(env `SERVICE_API_TOKENS`, comma-separated). Without any token configured the endpoints return `503`.
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/service/booking` | Book a weighed catalog material onto the card holder's open Laufzettel |
+
+Body: `{"uid": "04AABBCC", "variante_id": 12, "menge": 512.3, "external_ref": "keramik-clay-37", "source": "keramik"}`
+
+- `menge` is in grams; the catalog entry must use `per_gram` (or `per_kilogram`). The price is computed server-side.
+- The UID is resolved like an MQTT scan (Mitglied.nfc_uid → RFIDTag → open guest Laufzettel). Members get today's
+  open Laufzettel (stale ones are carried over, a new one is created if none is open); unknown cards → `404`.
+- Idempotent on `external_ref` (unique): repeating a request returns the original booking with `"duplicate": true`.
+- `source` is appended to the Laufzettel `nodes`.
+
+Response: `{"laufzettel_id", "owner_name", "created_laufzettel", "duplicate", "material": {...}}`
+
 ## Request / response patterns
 
 ### Create (POST)

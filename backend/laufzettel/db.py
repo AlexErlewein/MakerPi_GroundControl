@@ -66,6 +66,12 @@ def _migrate(conn):
         cur.execute(
             "ALTER TABLE laufzettel_material ADD COLUMN is_spende INTEGER DEFAULT 0"
         )
+    if "external_ref" not in existing_mat:
+        cur.execute("ALTER TABLE laufzettel_material ADD COLUMN external_ref VARCHAR")
+    cur.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS ix_laufzettel_material_external_ref "
+        "ON laufzettel_material (external_ref)"
+    )
 
     # ── 2. Drop UNIQUE(uid, date) constraint if present ────────────────────────
     # SQLite doesn't support DROP CONSTRAINT – requires table recreation.

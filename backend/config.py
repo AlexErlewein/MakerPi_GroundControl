@@ -196,6 +196,14 @@ SHOPIFY_GC_CREATION_FEE: float = float(
     )
 )
 
+# Service API tokens: other apps on the network (e.g. KeramikWebApp) authenticate
+# against /api/service/* with "Authorization: Bearer <token>".
+# config.json: list of strings; env: comma-separated.
+SERVICE_API_TOKENS: list[str] = _cfg.get(
+    "service_api_tokens",
+    [t.strip() for t in os.environ.get("SERVICE_API_TOKENS", "").split(",") if t.strip()],
+)
+
 # Plane issue tracker configuration (for public bug report form)
 PLANE_URL: str = _cfg.get("plane_url", os.environ.get("PLANE_URL", ""))
 PLANE_API_TOKEN: str = _cfg.get(

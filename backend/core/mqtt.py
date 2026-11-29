@@ -56,6 +56,9 @@ def should_store_message(topic: str) -> bool:
         return False
     if topic.startswith("groundcontrol/"):
         return False
+    # High-frequency sensors (ESPHome clay scale publishes ~2 msg/s incl. debug log)
+    if topic.startswith("clay-scale/"):
+        return False
     if "/heartbeat" in topic or "/availability" in topic:
         return False
     if "/status" in topic:
